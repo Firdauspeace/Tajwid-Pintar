@@ -347,7 +347,7 @@ function tick(dt) {
     for (let i = coins.length; i--;) { const c = coins[i]; c.position.z += d; c.rotation.z += dt * 3; if (Math.abs(c.position.z) < .8 && Math.abs(c.position.x - player.position.x) < 1) { state.coins++; sfx.coin(); hud(); drop(c); coins.splice(i, 1); } else if (c.position.z > 6) { drop(c); coins.splice(i, 1); } }
     player.position.x += (LANE[state.lane] - player.position.x) * Math.min(1, dt * 10); player.rotation.y = Math.PI; pose(player, sp > .5 ? "run" : "idle", clock); player.rotation.z = (LANE[state.lane] - player.position.x) * -.08;
     if (state.cur && gates[0]?.position.z > -.4) crossed();
-    want.set(player.position.x * .25, tall ? 5.6 : 5.3, tall ? 9.5 : 10); wl.set(0, tall ? .7 : 1.25, -7);
+    want.set(player.position.x * .25, tall ? 5.6 : 5.3, tall ? 9.5 : 10); wl.set(0, tall ? .7 : 1.6, -7);
   } else if (m === "belon") {
     scroll(0); state.spawn -= dt; if (state.spawn <= 0 && balls.length < 7) { spawnBall(); state.spawn = 1.05 - state.i * .012; }
     for (let i = balls.length; i--;) { const b = balls[i]; b.position.y += dt * (1.15 + state.i * .012); b.position.x = b.userData.x + Math.sin(clock * 1.6 + b.userData.p) * .22; if (b.position.y > 9.5) { drop(b); balls.splice(i, 1); } }
