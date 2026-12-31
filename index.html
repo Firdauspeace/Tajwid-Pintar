@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<title>Wira Tajwid Tahun 4</title>
+<meta name="claude:search" content="Permainan 3D tajwid untuk murid Tahun 4 dalam Bahasa Melayu. Pemain memilih watak lelaki atau perempuan, mengisi nama, kemudian berlari melalui pintu jawapan dan menangkap belon huruf dalam 20 level: nun sakinah dan tanwin, mim sakinah, qalqalah dan al ta'rif. Dunia kartun berwarna cerah, gaya endless runner dan kuiz.">
+<meta name="theme-color" content="#8fdcff"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Baloo;font-weight:500;src:url(lib/baloo-2-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Baloo;font-weight:700;src:url(lib/baloo-2-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Baloo;font-weight:800;src:url(lib/baloo-2-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Quranic;src:url(lib/amiri-quran-arabic-400-normal.woff2) format("woff2")}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;--ink:#1d2b5e;--sun:#ffc928;--coral:#e8384f;--sky:#7fd6ff;background:var(--sky);color:var(--ink);font:500 17px/1.4 Baloo,"Trebuchet MS",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1,h2{font-weight:800;line-height:1.02}
+.ar{font-family:Quranic,"Traditional Arabic",serif;direction:rtl;unicode-bidi:isolate;line-height:1.9;font-weight:400}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:18px;min-height:46px;padding:6px 18px;font-weight:700;background:#fff;box-shadow:0 4px 0 #1d2b5e33;transition:transform .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #1d2b5e33}
+button:focus-visible,input:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+.go{background:var(--sun);font-size:22px;font-weight:800;min-height:58px;padding:6px 32px;box-shadow:0 5px 0 #d99a00}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center}
+/* mula */
+#start{justify-content:space-between;padding:18px 16px;pointer-events:none}
+#start>*{pointer-events:auto}
+#start h1{font-size:clamp(38px,9vw,68px);color:#fff;text-align:center;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink)}
+#start header{pointer-events:none;text-align:center}
+#start header p{font-weight:700;font-size:18px}
+.dock{width:min(600px,100%);background:#fff;border-radius:28px;padding:16px 18px 18px;display:grid;gap:12px;box-shadow:0 8px 0 #1d2b5e2e}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pick button{flex:1;background:#e5f6ff;box-shadow:none}
+.pick button[aria-pressed=true]{background:var(--ink);color:#fff}
+#name{flex:1 1 180px;min-height:52px;border:3px solid var(--ink);border-radius:18px;padding:4px 16px;font-size:20px;font-weight:700;background:#fff;user-select:text;-webkit-user-select:text}
+#name::placeholder{color:#6a76a0;font-weight:500}
+#cols button{width:46px;min-height:46px;padding:0;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #1d2b5e33}
+#cols button[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}
+/* peta */
+#map{background:#7fd6ffcc;overflow-y:auto;touch-action:pan-y;padding:16px 16px 40px}
+#map>*{width:min(900px,100%)}
+#map header{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+#map h2{flex:1;font-size:clamp(24px,6vw,38px)}
+.bab{border-radius:26px;padding:14px 16px 18px;margin-bottom:14px;background:var(--b)}
+.bab h3{font-size:21px;font-weight:800;line-height:1.15}
+.bab p{font-size:15px;margin-bottom:10px}
+.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:10px}
+.lv button{display:grid;grid-template-columns:auto 1fr;gap:0 9px;align-items:center;text-align:left;padding:8px 11px;min-height:80px;font-size:14px;line-height:1.12;overflow-wrap:anywhere}
+.lv b{font-size:30px;font-weight:800;line-height:1}
+.lv i{grid-column:1/-1;font-style:normal;font-size:19px;line-height:1;letter-spacing:2px;color:#d18f00}
+.lv em{font-style:normal;font-size:14px;letter-spacing:0;color:#4d5885}
+.lv button:disabled{background:#ffffff80;box-shadow:none;cursor:default}
+.lv button.now{background:var(--sun)}
+.foot{display:flex;justify-content:center}
+/* main */
+#hud{pointer-events:none;padding:10px;gap:8px}
+#hud button{pointer-events:auto}
+.bar{display:flex;width:min(900px,100%);gap:8px;align-items:center;font-weight:800;font-size:18px}
+.bar span{background:#fff;border-radius:14px;padding:4px 12px;white-space:nowrap}
+.bar button{padding:0;width:46px}
+.bar svg{width:22px;height:22px;display:block;margin:auto}
+#hearts{color:var(--coral);letter-spacing:2px}
+#prog{flex:1;height:16px;border-radius:9px;background:#ffffffa6;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:var(--sun);border-radius:9px;transition:width .3s}
+#q{background:#fff;border-radius:26px;padding:12px 26px 16px;text-align:center;max-width:min(860px,100%);box-shadow:0 5px 0 #1d2b5e2e}
+#q p{font-weight:800;font-size:clamp(25px,4.4vw,38px);line-height:1.15}
+#q .ar{font-size:clamp(50px,8.5vw,74px);line-height:1.65;display:block;padding-bottom:.22em}
+#toast{font-size:clamp(28px,7vw,46px);font-weight:800;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-align:center;opacity:0}
+#toast.on{animation:pop 1.3s}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}18%{opacity:1;transform:scale(1.12)}30%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-24px)}}
+#ans{margin-top:auto;margin-bottom:clamp(18px,9vh,96px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(760px,100%)}
+#ans button{color:#fff;font-size:clamp(15px,3.7vw,20px);font-weight:800;line-height:1.08;min-height:74px;padding:6px;border:5px solid transparent}
+#ans button.on{border-color:#fff}
+#ans .ar{font-size:clamp(23px,6vw,34px);line-height:1.7}
+.sum{background:#fff;border-radius:22px;padding:10px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:700;font-size:18px}
+.sum b{font-size:30px;font-weight:800;line-height:1;color:#a86c00}.sum span{flex:1 1 190px}
+.board{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:8px;text-align:left}
+.board li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:2px 10px;align-items:center;background:#e5f6ff;border-radius:18px;padding:8px 14px}
+.board li.me{background:#ffe48a}
+.board b{font-size:24px;font-weight:800}.board strong{font-size:20px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.board small{display:block;font-size:15px;font-weight:500}.board em{font-style:normal;font-weight:800;font-size:20px;white-space:nowrap}
+#inst{position:fixed;z-index:5;top:10px;left:50%;translate:-50% 0;width:min(480px,calc(100% - 20px));background:#fff;border-radius:22px;padding:12px 14px;display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px 12px;align-items:center;box-shadow:0 8px 24px #1d2b5e55;animation:down .45s}
+#inst img{width:54px;height:54px;border-radius:14px}#inst strong{font-weight:800;font-size:18px;line-height:1.1;display:block}#inst p{font-size:15px;line-height:1.25}
+#inst .row{grid-column:1/-1}#inst .row button{flex:1}#instGo{background:var(--sun)}
+@keyframes down{from{transform:translateY(-140%)}}
+/* kad */
+#card{justify-content:center;background:#1d2b5e8c;padding:16px}
+#card>div{background:#fff;border-radius:30px;padding:22px 22px 24px;width:min(560px,100%);max-height:100%;overflow-y:auto;touch-action:pan-y;text-align:center;display:grid;gap:12px;justify-items:center}
+#card h2{font-size:clamp(28px,7vw,40px)}
+#card .how{font-size:18px;max-width:40ch}
+#card .let{font-size:32px;background:#fff1b8;border-radius:18px;padding:0 18px;line-height:1.85}
+#card .exs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#card .exs .ar{font-size:29px;background:#dff4ff;border-radius:18px;padding:0 16px}
+#card .big{font-size:46px;line-height:1.7}
+#card .stars{font-size:58px;line-height:1;color:#ffb700;letter-spacing:6px}
+#card .stars s{text-decoration:none;color:#d5dae8}
+@media(max-height:560px){#start h1{font-size:34px}#start header p{display:none}#q{padding:2px 20px;display:flex;align-items:center;gap:20px}.dock{padding:10px 14px 12px;gap:8px}#q p{font-size:22px}#q .ar{font-size:36px;line-height:1.45;padding-bottom:.15em}#ans{margin-bottom:14px}#ans button{min-height:54px}}
+@media(prefers-reduced-motion:reduce){#toast.on{animation-timing-function:step-end}button{transition:none}#inst{animation:none}}
+</style></head><body>
+<canvas id="c" aria-label="Dunia 3D permainan tajwid"></canvas>
+<section id="start" class="scr">
+  <header><h1>Wira Tajwid</h1><p>Tajwid Tahun 4, 20 level</p></header>
+  <form class="dock" id="form">
+    <div class="row pick" role="group" aria-label="Pilih watak"><button type="button" id="pL">Lelaki</button><button type="button" id="pP">Perempuan</button></div>
+    <div class="row"><div class="row" id="cols" role="group" aria-label="Warna baju"></div><button type="button" id="board1" style="background:#e5f6ff;box-shadow:none;flex:1 0 130px">Papan Juara</button></div>
+    <div class="row"><input id="name" maxlength="14" placeholder="Nama saya" aria-label="Nama pemain" autocomplete="off"><button class="go" id="play">Main</button></div>
+    <p style="font-size:14px;text-align:center">Guna nama panggilan sahaja. Nama dipaparkan di Papan Juara.</p>
+  </form>
+</section>
+<section id="map" class="scr" hidden>
+  <header><h2 id="hi"></h2><button id="swap">Tukar pemain</button></header>
+  <div class="sum"><span><b id="total"></b> bintang terkumpul</span><button id="board2" style="background:#ffc928">Papan Juara</button></div>
+  <div id="babs"></div><div class="foot"><button id="open">Untuk guru: buka semua level</button></div>
+</section>
+<section id="hud" class="scr" hidden>
+  <div class="bar"><button id="quit" aria-label="Kembali ke peta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M15 4 7 12l8 8"/></svg></button><span id="hearts"></span><div id="prog"><i></i></div><span id="coins"></span><button id="mute" aria-label="Bunyi"></button></div>
+  <div id="q" aria-live="polite"></div><div id="toast" aria-live="polite"></div><div id="ans"></div>
+</section>
+<aside id="inst" role="dialog" aria-label="Pasang game" hidden><img src="icon-192.png" alt="" loading="lazy"><div><strong>Pasang Wira Tajwid</strong><p id="instHow">Letak game di skrin telefon. Boleh main tanpa internet.</p></div><div class="row"><button id="instGo">Pasang</button><button id="instNo">Nanti</button></div></aside>
+<section id="card" class="scr" hidden><div role="dialog" aria-modal="true"></div></section>
+<script src="lib/three.min.js"></script><script src="data.js"></script><script src="hero.js"></script><script src="game.js"></script>
+</body></html>
